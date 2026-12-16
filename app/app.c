@@ -627,6 +627,8 @@ static void midi_in(void)                    /* audio interrupt: the packets tha
     int port;
     while (plat_midi_in(&pkt, &port)) {
         uint32_t st = (pkt >> 8) & 0xFFu, d1 = (pkt >> 16) & 0x7Fu, d2 = pkt >> 24;
+        if (st >= 0x80u && st < 0xF0u && (st & 0x0Fu) != 9u) /* channel 10 only; system messages pass */
+            continue;
         if (st != 0xF8u && st != 0xFEu) {    /* (clock and active sensing would flood the screen) */
             midi_last = pkt;
             midi_last_port = (uint32_t)port;
